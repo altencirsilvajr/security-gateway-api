@@ -85,7 +85,7 @@ app.MapPost("/api/tokens", (TokenRequest request, ILocalTokenIssuer issuer) =>
 }).AllowAnonymous();
 
 var operations = app.MapGroup("/api/operations").RequireAuthorization("operations").AddEndpointFilter<QuotaEndpointFilter>();
-operations.MapGet("/status", (ClaimsPrincipal user) => Results.Ok(new OperationResponse("Operational access granted.", user.FindFirst("sub")?.Value ?? "unknown", user.FindFirst("client_id")?.Value ?? "unknown", DateTimeOffset.UtcNow)));
+operations.MapGet("/status", (ClaimsPrincipal user) => Results.Ok(new OperationResponse("Operational access granted.", user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "unknown", user.FindFirst("client_id")?.Value ?? "unknown", DateTimeOffset.UtcNow)));
 
 var administration = app.MapGroup("/api/administration").RequireAuthorization("administration").AddEndpointFilter<QuotaEndpointFilter>();
 administration.MapGet("/audit", (IAuditLog auditLog) => Results.Ok(auditLog.ReadRecent().Select(entry => new AuditResponse(entry.OccurredAt, entry.CorrelationId, entry.ClientId, entry.Outcome, entry.Path, entry.StatusCode))));
