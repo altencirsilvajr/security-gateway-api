@@ -1,5 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <ItemGroup>
+    <ProjectReference Include="..\SecurityGateway.Domain\SecurityGateway.Domain.csproj" />
+    <ProjectReference Include="..\SecurityGateway.Application\SecurityGateway.Application.csproj" />
+    <ProjectReference Include="..\SecurityGateway.Contracts\SecurityGateway.Contracts.csproj" />
+    <ProjectReference Include="..\SecurityGateway.Infrastructure\SecurityGateway.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.11" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.24" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
