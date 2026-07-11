@@ -1,10 +1,14 @@
 using SecurityGateway.LearningUi.Components;
+using SecurityGateway.LearningUi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+var learningLabOptions = builder.Configuration.GetSection(LearningLabOptions.SectionName).Get<LearningLabOptions>() ?? new LearningLabOptions();
+builder.Services.AddSingleton(learningLabOptions);
+builder.Services.AddHttpClient<SecurityLabClient>(client => client.BaseAddress = new Uri(learningLabOptions.ApiBaseUrl));
 
 var app = builder.Build();
 

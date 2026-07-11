@@ -15,8 +15,6 @@ using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 var gatewayOptions = builder.Configuration.GetSection(SecurityGatewayOptions.SectionName).Get<SecurityGatewayOptions>() ?? new SecurityGatewayOptions();
-if (string.IsNullOrWhiteSpace(gatewayOptions.JwtSigningKey))
-    throw new InvalidOperationException("SecurityGateway:JwtSigningKey must be supplied through User Secrets or environment variables.");
 builder.Services.AddSingleton(gatewayOptions);
 builder.Services.Configure<QuotaOptions>(builder.Configuration.GetSection(QuotaOptions.SectionName));
 var quotaOptions = builder.Configuration.GetSection(QuotaOptions.SectionName).Get<QuotaOptions>() ?? new QuotaOptions();

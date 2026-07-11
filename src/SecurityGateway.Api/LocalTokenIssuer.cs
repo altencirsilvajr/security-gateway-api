@@ -10,6 +10,8 @@ public sealed class LocalTokenIssuer(SecurityGatewayOptions options) : ILocalTok
 {
     public IssuedToken Issue(TokenProfile profile)
     {
+        if (string.IsNullOrWhiteSpace(options.JwtSigningKey))
+            throw new InvalidOperationException("SecurityGateway:JwtSigningKey must be supplied through User Secrets or environment variables.");
         var now = DateTimeOffset.UtcNow;
         var expiresAt = now.AddMinutes(options.TokenLifetimeMinutes);
         var claims = new List<Claim> { new(JwtRegisteredClaimNames.Sub, profile.Subject) };

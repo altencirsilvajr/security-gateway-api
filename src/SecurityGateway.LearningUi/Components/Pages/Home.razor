@@ -1,7 +1,50 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+@rendermode InteractiveServer
+@inject SecurityLabClient Lab
 
-<h1>Hello, world!</h1>
+<PageTitle>Security Gateway Learning Lab</PageTitle>
 
-Welcome to your new app.
+<h1>Laboratório de credenciais</h1>
+
+<p>Este painel local executa chamadas reais para a API. Ele não replica a regra de segurança no front: cada card abaixo mostra o HTTP status e o payload retornado pela fronteira protegida.</p>
+
+<section class="scenario-grid" aria-label="Security scenarios">
+    <button class="scenario valid" @onclick="RunValid">1. Credenciais válidas</button>
+    <button class="scenario forbidden" @onclick="RunInsufficientScope">2. Scope insuficiente</button>
+    <button class="scenario unauthorized" @onclick="RunInvalidKey">3. API key inválida</button>
+    <button class="scenario quota" @onclick="RunQuota">4. Exceder quota</button>
+</section>
+
+<p class="hint">Roteiro: execute na ordem 1 → 2 → 3 → 4. Espere 200, 403, 401 e ao menos um 429.</p>
+
+@if (_results.Count == 0)
+{
+    <p class="empty">Nenhuma chamada executada ainda.</p>
+}
+else
+{
+    <section class="timeline" aria-live="polite">
+        @foreach (var result in _results)
+        {
+            <article class="result-card status-@result.StatusCode">
+                <div><strong>@result.Scenario</strong><span>@result.OccurredAt.ToLocalTime().ToString("HH:mm:ss")</span></div>
+                <p><b>@result.StatusCode</b> @result.Status</p>
+                <pre>@result.Payload</pre>
+            </article>
+        }
+    </section>
+}
+
+@code {
+    private readonly List<LabResult> _results = [];
+
+    private async Task RunValid() => _results.Insert(0, await Lab.RunValidOperationAsync(CancellationToken.None));
+    private async Task RunInsufficientScope() => _results.Insert(0, await Lab.RunInsufficientScopeAsync(CancellationToken.None));
+    private async Task RunInvalidKey() => _results.Insert(0, await Lab.RunInvalidApiKeyAsync(CancellationToken.None));
+    private async Task RunQuota()
+    {
+        var results = await Lab.RunQuotaAsync(CancellationToken.None);
+        _results.InsertRange(0, results.Reverse());
+    }
+}
